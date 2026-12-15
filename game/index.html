@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twinlight Atelier — Spot the Difference</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='8' fill='%23ffd166'/%3E%3Ccircle cx='21' cy='16' r='8' fill='%23ff7ab6' fill-opacity='.85'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(1200px 700px at 50% -10%, #3a2b5c 0%, #191430 55%, #100c22 100%);
+    color: #f5f0ff; min-height: 100vh; padding: 14px 18px 18px;
+  }
+  header { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; max-width: 1280px; margin: 0 auto; }
+  h1 { font-size: 30px; letter-spacing: .5px; }
+  h1 .twin { color: #ffd166; } h1 .light { color: #ff7ab6; }
+  .tag { font-size: 13px; color: #bdb2e8; margin-top: 2px; }
+  #sceneName { font-size: 17px; font-weight: 700; color: #ffd166; }
+  #sceneSub { font-size: 12.5px; color: #bdb2e8; }
+  .spacer { flex: 1; }
+  .stat { text-align: center; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14);
+          border-radius: 14px; padding: 6px 16px; min-width: 92px; }
+  .stat .num { font-size: 30px; font-weight: 800; line-height: 1.05; }
+  .stat .lab { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: #bdb2e8; }
+  #remainBox .num { color: #22e07a; font-size: 38px; }
+  #remainBox { border-color: rgba(34,224,122,.55); box-shadow: 0 0 18px rgba(34,224,122,.22); }
+  #timerWrap { max-width: 1280px; margin: 12px auto 0; display: flex; align-items: center; gap: 12px; }
+  #timerText { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 74px; }
+  #timerBarOuter { flex: 1; height: 16px; background: rgba(255,255,255,.12); border-radius: 9px; overflow: hidden; }
+  #timerBar { height: 100%; width: 100%; border-radius: 9px; background: linear-gradient(90deg,#22e07a,#ffd166);
+              transition: width .2s linear; }
+  #timerBar.low { background: linear-gradient(90deg,#ff4757,#ff7b54); }
+  #panels { max-width: 1280px; margin: 12px auto 0; display: flex; gap: 16px; }
+  .panelWrap { flex: 1; position: relative; }
+  .panelLabel { position: absolute; top: 10px; left: 12px; z-index: 3; background: rgba(16,12,34,.78);
+                padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+  canvas { width: 100%; height: auto; display: block; border-radius: 16px; cursor: crosshair;
+           border: 3px solid rgba(255,255,255,.22); box-shadow: 0 14px 34px rgba(0,0,0,.45); background: #222; }
+  .shake { animation: shake .38s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-9px)} 40%{transform:translateX(8px)}
+                     60%{transform:translateX(-6px)} 80%{transform:translateX(4px)} }
+  #controls { max-width: 1280px; margin: 14px auto 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 11px 22px; cursor: pointer;
+           background: #ffd166; color: #3a2b00; box-shadow: 0 4px 0 #c79a2e; }
+  button:active { transform: translateY(2px); box-shadow: 0 2px 0 #c79a2e; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.ghost { background: rgba(255,255,255,.1); color: #f5f0ff; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
+  #nextBtn { background: #22e07a; color: #07331a; box-shadow: 0 4px 0 #159a54; display: none; }
+  #message { font-size: 16.5px; font-weight: 600; min-height: 24px; }
+  #message.good { color: #22e07a; } #message.bad { color: #ff7b8a; }
+  .keys { font-size: 12.5px; color: #9d92cc; margin-left: auto; }
+  #overlay { position: fixed; inset: 0; background: rgba(10,7,26,.72); display: none;
+             align-items: center; justify-content: center; z-index: 10; }
+  #overlayCard { background: linear-gradient(160deg,#2c2150,#1c1538); border: 2px solid rgba(255,209,102,.5);
+                 border-radius: 22px; padding: 36px 52px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+  #overlayCard h2 { font-size: 34px; margin-bottom: 8px; }
+  #stars { font-size: 52px; letter-spacing: 8px; color: #ffd166; text-shadow: 0 0 22px rgba(255,209,102,.6); }
+  #overlayText { color: #cfc6f2; margin: 10px 0 20px; font-size: 16px; line-height: 1.5; }
+  @media (max-width: 640px) {
+    body { padding: 10px; } h1 { font-size: 22px; }
+    #panels { flex-direction: column; gap: 10px; }
+    .stat { min-width: 70px; padding: 4px 10px; } .stat .num { font-size: 22px; }
+    #remainBox .num { font-size: 28px; } .keys { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1><span class="twin">Twin</span><span class="light">light</span> Atelier</h1>
+    <div class="tag">Two paintings. One is lying. Click every difference — on either picture.</div>
+  </div>
+  <div>
+    <div id="sceneName"></div>
+    <div id="sceneSub"></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="stat" id="remainBox"><div class="num" id="remain">7</div><div class="lab">still hiding</div></div>
+  <div class="stat"><div class="num" id="score">0</div><div class="lab">score</div></div>
+  <div class="stat"><div class="num" id="streak">×0</div><div class="lab">streak</div></div>
+</header>
+
+<div id="timerWrap">
+  <div id="timerText">2:30</div>
+  <div id="timerBarOuter"><div id="timerBar"></div></div>
+</div>
+
+<div id="panels">
+  <div class="panelWrap" id="wrapL"><div class="panelLabel">ORIGINAL</div><canvas id="cvL" width="800" height="600"></canvas></div>
+  <div class="panelWrap" id="wrapR"><div class="panelLabel">THE TWIN</div><canvas id="cvR" width="800" height="600"></canvas></div>
+</div>
+
+<div id="controls">
+  <button id="hintBtn">💡 Hint (3)</button>
+  <button id="restartBtn" class="ghost">↻ Restart scene</button>
+  <button id="nextBtn">Next scene →</button>
+  <div id="message"></div>
+  <div class="keys">Arrows move crosshair · Tab switches picture · Enter marks · H = hint</div>
+</div>
+
+<div id="overlay">
+  <div id="overlayCard">
+    <h2 id="overlayTitle">Scene complete!</h2>
+    <div id="stars">★★★</div>
+    <div id="overlayText"></div>
+    <button id="overlayBtn">Next scene →</button>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
